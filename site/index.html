@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beat the Model: Chest X-rays</title>
+<meta name="description" content="Look at a chest X-ray, make your guess, and see if you can beat a neural network at spotting pneumonia.">
+<meta name="theme-color" content="#0a0e12">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23dcebf3'/><rect x='7' y='5' width='18' height='22' rx='1' fill='%230a0e12'/><circle cx='19' cy='18' r='4' fill='%23ffb454'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="intro">
+      <h1>Can you beat the model?</h1>
+      <p class="lead">Look at a real chest X-ray and decide: normal, or pneumonia? Then see what a neural network says, and where it was looking.</p>
+      <dl class="score" id="score" hidden>
+        <div><dt>You</dt><dd id="you">0</dd></div>
+        <div><dt>Model</dt><dd id="model">0</dd></div>
+        <div><dt>X-rays done</dt><dd id="round">0</dd></div>
+      </dl>
+      <p class="note">This is a learning project. It can't tell you anything about your own health, so see a doctor for that.</p>
+    </div>
+
+    <div class="station">
+      <div class="lightbox" id="lightbox">
+        <div class="clip"></div>
+        <div class="film">
+          <canvas id="film" width="224" height="224" role="img" aria-label="Chest X-ray"></canvas>
+          <canvas id="heat" width="224" height="224" aria-hidden="true"></canvas>
+          <p class="film-message" id="message">Getting the X-rays ready</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="buttons" id="guess" hidden>
+          <button data-guess="0">Normal</button>
+          <button data-guess="1">Pneumonia</button>
+        </div>
+        <div id="result" hidden>
+          <p class="verdict" id="verdict" tabindex="-1"></p>
+          <div id="reading">
+            <div class="meter-labels"><span>Normal</span><span>Pneumonia</span></div>
+            <div class="meter"><i id="needle"></i></div>
+            <p class="says" id="says"></p>
+          </div>
+          <div class="buttons">
+            <button class="quiet" id="toggle" aria-pressed="true">Hide heatmap</button>
+            <button class="primary" id="next">Next X-ray</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" hidden>
+    <h2 id="headline"></h2>
+    <p class="wide" id="summary"></p>
+    <figure>
+      <figcaption id="sick-label"></figcaption>
+      <div class="dots" id="sick" aria-hidden="true"></div>
+      <figcaption id="well-label"></figcaption>
+      <div class="dots" id="well" aria-hidden="true"></div>
+      <p class="key"><span><i class="dot sick"></i>Pneumonia, caught</span><span><i class="dot sick miss"></i>Pneumonia, missed</span><span><i class="dot well"></i>Normal, cleared</span><span><i class="dot well miss"></i>Normal, false alarm</span></p>
+    </figure>
+  </section>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <div class="columns">
+      <div>
+        <h3>It started with everyday photos</h3>
+        <p>The model is MobileNetV2, which had already learned edges, shapes and textures from over a million ordinary pictures. Its last layer was replaced, and it was retrained on 4,708 chest X-rays.</p>
+      </div>
+      <div>
+        <h3>It runs on your device</h3>
+        <p>Your browser downloads the model and does the math itself. No X-rays or guesses are sent anywhere.</p>
+      </div>
+      <div>
+        <h3>The glow shows its reasons</h3>
+        <p>The model splits each X-ray into a 7 by 7 grid. The brighter an area glows, the more it pushed the model toward its answer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="limits">
+    <h2>What it can't do</h2>
+    <ul>
+      <li>It only learned from children aged 1 to 5 at one hospital in Guangzhou, China. It could do much worse on adults or on other X-ray machines.</li>
+      <li>It only knows "normal" and "pneumonia". Anything else gets forced into one of those two.</li>
+      <li>It sees small 224-pixel images, while doctors use much sharper ones, plus symptoms and history.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>X-rays from <a href="https://medmnist.com">PneumoniaMNIST</a> (Yang et al., 2023), based on data from Kermany et al., 2018. Used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  <p><a href="https://github.com/koppellaanish-hub/pneumonia-xray">See the code on GitHub</a></p>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
