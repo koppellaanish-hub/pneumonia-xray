@@ -2,11 +2,22 @@
 
 A website where you look at a chest X-ray, guess whether it shows pneumonia, and see if you can beat a neural network. The model runs in your browser and highlights the areas behind its answer.
 
+**[Play it here](https://beat-the-model-xray.onrender.com)**
+
 **This is a learning project, not a medical tool. It can't diagnose anyone.**
 
 ## Results
 
-The model hasn't been trained yet. Results go here after `train.ipynb` is run.
+Tested on 624 X-rays the model had never seen:
+
+| Measure | Result | What it means |
+|---|---|---|
+| Accuracy | **94.1%** | Always answering "pneumonia" would get 62.5% |
+| Sensitivity | **99.0%** | It caught 386 of 390 pneumonia cases and missed 4 |
+| Specificity | **85.9%** | It cleared 201 of 234 normal X-rays, with 33 false alarms |
+| AUC | **0.982** | 0.5 is guessing and 1.0 is perfect |
+
+Almost all of its mistakes are false alarms. In the validation set the AUC was 0.999, so it did a bit worse on the test set.
 
 ## Train the model
 
@@ -51,6 +62,7 @@ The 16 X-rays in the game are picked at random from the test set, so the model's
 
 - All the X-rays are of children aged 1 to 5 from one hospital, so it may not work on anyone else.
 - It only knows "normal" and "pneumonia".
+- Its glow often covers the heart and spine, not just the lungs. Some pneumonia X-rays are also framed more closely than normal ones, so it may be picking up on clues like that. I haven't tested for it.
 - It uses 224-pixel images, which are much less detailed than what doctors see.
 
 ## Credits
